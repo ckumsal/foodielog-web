@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.foodielog.android",
+      "sha256_cert_fingerprints": [
+        "71:4F:75:F9:7E:56:01:15:71:EC:8D:64:06:55:9A:68:FD:44:62:F4:8E:49:63:A8:7B:E8:A2:5D:ED:A0:FE:6B"
+      ]
+    }
+  }
+]
