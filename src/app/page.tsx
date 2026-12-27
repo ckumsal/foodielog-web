@@ -1,35 +1,27 @@
-import PublicDishMap from "@/app/components/PublicDishMap";
-import ExploreMapButton from "@/app/components/ExploreMapButton";
+import Explorer from "./components/Explorer";
 import { getPublicMapDishes } from "@/lib/publicMapDishes";
 
 export const dynamic = "force-dynamic";
 
+// Highlight a mix of public posts. A private or deleted post drops out automatically.
+const picks = [
+  "Khao Soi",
+  "Fiesta Burger",
+  "Strawberry Danish pastry",
+  "Octopus",
+  "Pizza Margherita with cherry tomatoes and burrata",
+  "Avocado Toast With Poached Eggs",
+  "Lobster roll",
+  "Fıstıklı Baklava",
+  "Salmon Bao Ban",
+  "Wiener Schnitzel",
+  "Pastel de nata",
+  "Spicy Rigatoni",
+];
+
 export default async function Home() {
   const dishes = await getPublicMapDishes();
-
-  return (
-    <main className="map-shell">
-      <PublicDishMap dishes={dishes} />
-
-      <section className="hero-panel" aria-label="FoodieLog public map">
-        <div className="brand-lockup" aria-label="FoodieLog">
-          <img src="/app-icon.svg" alt="" width="44" height="44" className="brand-icon" />
-          <span>FoodieLog</span>
-        </div>
-        <p className="eyebrow">Live public dish map</p>
-        <h1>Discover the dishes people remember.</h1>
-        <p className="hero-copy">
-          FoodieLog turns favorite meals into a living map, powered only by
-          public dish posts from the app.
-        </p>
-        <ExploreMapButton />
-      </section>
-
-      <footer className="site-footer">
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href="/support">Support</a>
-      </footer>
-    </main>
-  );
+  const featured = picks.map((name) => dishes.find((dish) => dish.dish_name === name));
+  const ordered = new Set([...featured.filter((dish) => dish !== undefined), ...dishes]);
+  return <Explorer dishes={Array.from(ordered)} />;
 }

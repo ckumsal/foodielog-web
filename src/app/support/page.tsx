@@ -9,7 +9,7 @@ export default function SupportPage() {
       <LegalSection title="Contact">
         <p>
           Email us at{" "}
-          <a href="mailto:support@foodielog.app" className="text-[#42E8C6] underline">
+          <a href="mailto:support@foodielog.app">
             support@foodielog.app
           </a>
           .

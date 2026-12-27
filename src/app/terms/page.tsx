@@ -35,10 +35,7 @@ export default function TermsPage() {
       <LegalSection title="Contact">
         <p>
           Questions about these terms? Contact us at{" "}
-          <a
-            href="mailto:support@foodielog.app"
-            className="text-[#42E8C6] underline"
-          >
+          <a href="mailto:support@foodielog.app">
             support@foodielog.app
           </a>
           .

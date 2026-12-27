@@ -43,7 +43,7 @@ export default function PrivacyPage() {
       <LegalSection title="Account Deletion">
         <p>
           You can request account deletion or data removal by contacting{" "}
-          <a href="mailto:support@foodielog.app" className="text-[#42E8C6] underline">
+          <a href="mailto:support@foodielog.app">
             support@foodielog.app
           </a>
           .
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
       <LegalSection title="Contact">
         <p>
           Questions? Email{" "}
-          <a href="mailto:support@foodielog.app" className="text-[#42E8C6] underline">
+          <a href="mailto:support@foodielog.app">
             support@foodielog.app
           </a>
           .

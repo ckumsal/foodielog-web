@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import DishAppLink from "@/app/components/DishAppLink";
+import SiteHeader from "@/app/components/SiteHeader";
+import { SaveButton } from "@/app/components/Saved";
+import DishPhoto from "@/app/components/DishPhoto";
+import { MapPin } from "lucide-react";
 import Link from "next/link";
+import { appStoreURL } from "@/lib/appStore";
 import { getPublicMapDish } from "@/lib/publicMapDishes";
 
 export const dynamicParams = true;
@@ -12,13 +17,7 @@ type DishSharePageProps = {
   }>;
 };
 
-const APP_STORE_URL =
-  process.env.NEXT_PUBLIC_APP_STORE_URL ??
-  "https://apps.apple.com/us/app/foodielog/id6760375479";
-
-export async function generateMetadata({
-  params,
-}: DishSharePageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: DishSharePageProps): Promise<Metadata> {
   const { id } = await params;
   const dish = await getPublicMapDish(id);
 
@@ -33,19 +32,20 @@ export async function generateMetadata({
     [dish.restaurant_name, dish.city, dish.country].filter(Boolean).join(" · ") ||
     "Discovered on FoodieLog";
 
+  const canonical = `/dish/${dish.dish_post_id}`;
   return {
     title: `${dish.dish_name} at ${dish.restaurant_name}`,
     description,
+    alternates: { canonical },
     openGraph: {
       title: `${dish.dish_name} at ${dish.restaurant_name}`,
       description,
-      url: `/dish/${id}`,
+      url: canonical,
+      siteName: "FoodieLog",
       type: "website",
       images: [
         {
           url: dish.photo_url,
-          width: 1600,
-          height: 1200,
           alt: dish.dish_name,
         },
       ],
@@ -66,78 +66,46 @@ export default async function DishSharePage({ params }: DishSharePageProps) {
 
   if (!dish) {
     return (
-      <main className="preview-page">
-        <section className="empty-preview">
-          <p className="eyebrow">FoodieLog</p>
+      <>
+        <SiteHeader />
+        <main className="empty">
           <h1>This public dish is not available.</h1>
           <p>It may have been removed or changed to private.</p>
-          <Link className="hero-cta" href="/">
-            Back to map
+          <Link className="button" href="/">
+            Explore dishes
           </Link>
-        </section>
-      </main>
+        </main>
+      </>
     );
   }
 
   const locationLabel = [dish.city, dish.country].filter(Boolean).join(", ");
 
   return (
-    <main className="preview-page">
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function () {
-              var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-              if (!isIOS) return;
-              var started = Date.now();
-              window.location.href = ${JSON.stringify(appDeepLink)};
-              setTimeout(function () {
-                if (Date.now() - started < 1800) {
-                  document.documentElement.classList.add("show-store-fallback");
-                }
-              }, 1200);
-            })();
-          `,
-        }}
-      />
-
-      <Link className="back-link" href="/">
-        Map
-      </Link>
-
-      <section className="preview-card">
-        <div className="preview-image-wrap">
-          <Image
-            src={dish.photo_url}
-            alt={dish.dish_name}
-            fill
-            priority
-            unoptimized
-            sizes="(max-width: 800px) 100vw, 560px"
-            className="preview-image"
-          />
+    <>
+      <SiteHeader />
+      <main className="wrap preview-page">
+        <div className="photo">
+          <DishPhoto src={dish.photo_url} alt={dish.dish_name} large />
+          <SaveButton id={dish.dish_post_id} name={dish.dish_name} />
         </div>
-
-        <div className="preview-content">
-          <p className="eyebrow">{locationLabel || "FoodieLog"}</p>
+        <section>
+          {locationLabel && (
+            <p className="location">
+              <MapPin size={19} />
+              {locationLabel}
+            </p>
+          )}
           <h1>{dish.dish_name}</h1>
           <p className="restaurant-name">{dish.restaurant_name}</p>
           <div className="preview-actions">
-            <a className="hero-cta" href={appDeepLink}>
-              Open in FoodieLog
-            </a>
-            <a className="store-cta" href={APP_STORE_URL}>
+            <DishAppLink href={appDeepLink} />
+            <a className="pill" href={appStoreURL}>
               App Store
             </a>
           </div>
-        </div>
-      </section>
-
-      <footer className="preview-footer">
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href="/support">Support</a>
-      </footer>
-    </main>
+        </section>
+      </main>
+    </>
   );
 }

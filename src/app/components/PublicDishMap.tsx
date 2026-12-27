@@ -1,66 +1,41 @@
 "use client";
 
-import "maplibre-gl/dist/maplibre-gl.css";
-
-import maplibregl, { Map, Marker, type StyleSpecification } from "maplibre-gl";
-import Image from "next/image";
-import Link from "next/link";
+import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import L from "leaflet";
+import "leaflet.markercluster";
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, X } from "lucide-react";
+import Link from "next/link";
 import type { PublicMapDish } from "@/lib/publicMapDishes";
-
-const tileStyle: StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      attribution: "© OpenStreetMap",
-    },
-  },
-  layers: [
-    {
-      id: "osm",
-      type: "raster",
-      source: "osm",
-      paint: {
-        "raster-saturation": -0.25,
-        "raster-brightness-min": 0.18,
-        "raster-brightness-max": 0.9,
-        "raster-contrast": 0.02,
-      },
-    },
-  ],
-};
+import DishPhoto from "./DishPhoto";
 
 export default function PublicDishMap({ dishes }: { dishes: PublicMapDish[] }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<Map | null>(null);
-  const markersRef = useRef<Marker[]>([]);
-  const [selectedDish, setSelectedDish] = useState<PublicMapDish | null>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const [selected, select] = useState<PublicMapDish>();
+
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: tileStyle,
-      center: [-20, 22],
-      zoom: 1.65,
-      minZoom: 1.1,
-      maxZoom: 17,
-      attributionControl: false,
+    const el = container.current;
+    if (!el) return;
+    const map = L.map(el, {
+      minZoom: 1,
+      maxZoom: 18,
+      zoomControl: false,
+      zoomSnap: 0.25,
+      worldCopyJump: true,
     });
-
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-    map.on("load", () => {
-      map.resize();
-    });
-
     mapRef.current = map;
-
+    L.control.zoom({ position: "topright" }).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    map.on("click", () => select(undefined));
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(el);
     return () => {
-      markersRef.current.forEach((marker) => marker.remove());
+      observer.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -69,66 +44,68 @@ export default function PublicDishMap({ dishes }: { dishes: PublicMapDish[] }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
-    markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = [];
-
-    dishes.forEach((dish) => {
-      const markerElement = document.createElement("button");
-      markerElement.type = "button";
-      markerElement.className = "photo-pin";
-      markerElement.ariaLabel = `${dish.dish_name} at ${dish.restaurant_name}`;
-      markerElement.style.backgroundImage = `url("${dish.photo_url}")`;
-      markerElement.addEventListener("click", () => {
-        setSelectedDish(dish);
-        map.easeTo({
-          center: [dish.longitude, dish.latitude],
-          zoom: Math.max(map.getZoom(), 8),
-          duration: 450,
-        });
-      });
-
-      const marker = new maplibregl.Marker({ element: markerElement })
-        .setLngLat([dish.longitude, dish.latitude])
-        .addTo(map);
-      markersRef.current.push(marker);
+    const group = new L.MarkerClusterGroup({
+      showCoverageOnHover: false,
+      maxClusterRadius: 52,
+      spiderfyDistanceMultiplier: 1.6,
+      iconCreateFunction: (cluster) =>
+        L.divIcon({
+          className: "dish-cluster",
+          html: String(cluster.getChildCount()),
+          iconSize: [44, 44],
+        }),
     });
+    const markers = dishes.map((dish) => {
+      const icon = document.createElement("span");
+      icon.className = "pin-content";
+      if (!/\.hei[cf]/i.test(dish.photo_url)) {
+        const photo = document.createElement("img");
+        photo.alt = "";
+        photo.loading = "lazy";
+        photo.src = dish.photo_url;
+        photo.onerror = () => photo.remove();
+        icon.append(photo);
+      }
+      const title = dish.dish_name + " at " + dish.restaurant_name;
+      return L.marker([dish.latitude, dish.longitude], {
+        icon: L.divIcon({ className: "dish-pin", html: icon, iconSize: [46, 46] }),
+        title,
+      })
+        .on("add", (event) => event.target.getElement()?.setAttribute("aria-label", title))
+        .on("click", () => select(dish));
+    });
+    group.addLayers(markers);
+    map.fitBounds(group.getBounds(), { padding: [38, 38], maxZoom: 15, animate: false });
+    group.addTo(map);
+    return () => {
+      map.removeLayer(group);
+    };
   }, [dishes]);
 
   return (
-    <div id="map" className="map-stage">
-      <div ref={containerRef} className="map-canvas" />
-      <div className="map-vignette" />
-
-      <div className="map-status">
-        <img src="/app-icon.svg" alt="" width="24" height="24" className="map-status-icon" />
-        <span>{dishes.length ? `${dishes.length} public dishes` : "Waiting for public dishes"}</span>
-      </div>
-
-      {selectedDish ? (
-        <article className="dish-card">
-          <div className="dish-photo-wrap">
-            <Image
-              src={selectedDish.photo_url}
-              alt={selectedDish.dish_name}
-              fill
-              unoptimized
-              sizes="(max-width: 720px) 86vw, 340px"
-              className="dish-photo"
-            />
-          </div>
-          <div className="dish-card-body">
-            <p className="dish-location">
-              {[selectedDish.city, selectedDish.country].filter(Boolean).join(", ")}
+    <section className="map-stage" aria-label="Public dish map">
+      <div ref={container} className="map-canvas" />
+      {selected && dishes.includes(selected) && (
+        <article className="map-card">
+          <button aria-label="Close dish" onClick={() => select(undefined)}>
+            <X size={18} />
+          </button>
+          <Link href={"/dish/" + selected.dish_post_id}>
+            <div className="photo">
+              <DishPhoto src={selected.photo_url} alt="" />
+            </div>
+            <h2>{selected.dish_name}</h2>
+            <p>
+              {[selected.restaurant_name, selected.city, selected.country]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
-            <h2>{selectedDish.dish_name}</h2>
-            <p>{selectedDish.restaurant_name}</p>
-            <Link className="dish-link" href={`/dish/${selectedDish.dish_post_id}`}>
-              View dish
-            </Link>
-          </div>
+            <strong>
+              View dish <ArrowUpRight size={16} />
+            </strong>
+          </Link>
         </article>
-      ) : null}
-    </div>
+      )}
+    </section>
   );
 }
