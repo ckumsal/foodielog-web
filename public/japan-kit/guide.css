@@ -1,0 +1,60 @@
+#jpDock,#jpApp,#jpSnack{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45;text-align:left}
+#jpDock{border-radius:16px;background:#f1f6ee;color:#123936;padding:15px;margin:15px 0}
+#jpDock>div,.jrRow{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#jpDock strong{font-size:18px}
+#jpDock p{font-size:14px}
+#jpDock [data-jstatus],#jpApp [data-jstatus]{font-size:13px;color:#824322}
+#jpDock .ok[data-jstatus],#jpApp .ok[data-jstatus]{color:#196049}
+#jpDock button,#jpApp button,#jpApp select,#jpApp input,#jpApp .jrButton{font:inherit;letter-spacing:normal;text-transform:none;border:1px solid #d2dfdb;background:#fff;color:#133f40;border-radius:12px;cursor:pointer;min-height:45px;font-weight:600;font-size:15px;line-height:1.3;padding:11px 13px;max-width:100%;text-decoration:none}
+#jpDock button:first-child,#jpApp .jrMain,#jpApp button[aria-pressed=true]{background:#126457;color:white;border-color:transparent}
+#jpDock button:first-child{flex:1}
+#jpApp button:disabled{opacity:.48;cursor:default}
+body.jpRunning>:not(#jpApp):not(#jpSnack):not(dialog):not(script):not(style){display:none!important}
+#jpApp {padding:0 0 calc(110px + env(safe-area-inset-bottom));overflow-wrap:anywhere;font-size:16px;color:#163835}
+#jpApp[hidden],#jpSnack[hidden]{display:none}
+#jpApp .jrTop{padding:17px 18px 21px;background:#103e40;color:#fff;border-radius:0 0 23px 23px}
+#jpApp .jrTop strong{font:bold 22px Georgia,serif;letter-spacing:-.4px}
+#jpApp .jrTop button{font-size:13px;padding:7px 12px;background:#ffffff15;border:1px solid #ffffff55;color:white;min-height:38px}
+#jpApp .jrTop select{width:100%;margin-top:14px;font-size:16px}
+#jpApp .jrTop i{color:#ff876f;font-style:normal}
+#jpApp .jrTop [data-jstatus]{color:#ffcca6;margin-top:10px;display:block}
+#jpApp .jrTop [data-jstatus].ok{color:#baf2d4}
+#jrView{padding:13px}
+#jpApp .jrPanel{border-radius:17px;background:white;border:1px solid #dde4dc;padding:16px;margin-bottom:11px;min-width:0}
+#jpApp .jrLabel{font-size:12px;text-transform:uppercase;color:#993f2b;font-weight:750;letter-spacing:1.1px}
+#jpApp h2{font-size:25px;margin:6px 0 12px}
+#jpApp h3{font-size:19px;line-height:1.3}
+#jpApp .jrFine{font-size:14px;color:#4c6663;margin:6px 0 11px}
+#jpApp .jrTabs{position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,780px);padding:7px 5px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 24px #132f3312;background:white;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#jpApp .jrTabs button{font-size:12px;padding:8px 0;border:0;border-radius:12px;line-height:1.35}
+#jpApp .jrTabs svg{display:block;width:21px;height:21px;margin:0 auto 4px}
+#jpApp .jrTabs button[aria-pressed=true]{background:#e0f2e9;color:#0d5c4f}
+#jpApp .jrItems button{display:block;width:100%;text-align:left;margin:7px 0;padding:12px}
+#jpApp .jrItems span{display:block;font-size:12px;font-weight:500;margin-bottom:3px;opacity:.86}
+#jpApp .jrPanel>section{display:block;border:0;margin:0;padding:0}
+#jpApp time{display:inline-block;margin-bottom:6px;font-size:15px}
+#jpApp .jrPanel aside{font-size:15px}
+#jpApp .jrPanel .ride{margin:0}
+#jpApp .jrInfo{background:#edf5f0;padding:12px 14px;border-radius:12px;margin:12px 0}
+#jpApp .jrInfo summary{font-size:16px;cursor:pointer}
+#jpApp .jrInfo button{margin:6px 3px 0 0}
+#jpApp .jrJapanese{font-size:23px;line-height:1.55;display:block;margin:9px 0;color:#0f3738;user-select:text}
+#jpApp .jrLine{padding-left:18px;margin:10px 0 12px 6px;position:relative}
+#jpApp .jrLine:before{content:"";position:absolute;left:0;width:4px;top:12px;bottom:12px;background:var(--line);border-radius:6px}
+#jpApp .jrLine b{display:block;position:relative}
+#jpApp .jrLine b:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:white;border:3px solid var(--line);left:-24px;top:4px}
+#jpApp .jrLine div{font-size:14px;padding:8px 0;color:#435d59}
+#jpApp .jrLine strong{font-size:15px}
+#jpApp .jrFields{display:grid;gap:10px}
+#jpApp .jrFields :is(input,select),#jpApp .jrSearch{display:block;margin-top:4px;width:100%;font-size:16px;font-weight:400}
+#jpApp .jrAmount{font-size:25px;letter-spacing:-.5px;display:block}
+#jpApp .jrSep{border-bottom:1px solid #d8e6df;padding:11px 0}
+#jpApp .jrProgress{border-radius:4px;height:5px;background:#dadfd6;margin:10px 0 14px}
+#jpApp .jrProgress div{background:#137669;border-radius:4px;height:5px}
+#jpApp .jrNext{display:flex;gap:9px;margin-bottom:12px}
+#jpApp .jrNext button:last-child{flex:1}
+#jpApp .jrNext button{padding:10px}
+#jpApp details{max-width:100%}
+#jpApp a{scroll-margin-top:15px}
+#jpSnack{position:fixed;z-index:1001;left:50%;bottom:calc(95px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 16px;border-radius:13px;background:#103e40;color:#fff;box-shadow:0 2px 20px #0002;font-size:15px}
+@media print{#jpDock,#jpApp .jrTabs,#jpSnack{display:none!important}}
